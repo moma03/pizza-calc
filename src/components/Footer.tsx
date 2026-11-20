@@ -1,5 +1,9 @@
 import { useTranslation } from 'react-i18next';
-import { ExternalLink, MessageSquare, ShieldCheck } from 'lucide-react';
+import { ExternalLink, Globe, MessageSquare, ShieldCheck } from 'lucide-react';
+import { SUPPORTED_LANGUAGES } from '../i18n';
+import { METHODS } from '../lib/fermentation';
+import { pageHref, storeLanguage } from '../navigation';
+import type { Route } from '../routes';
 
 const REPO_URL = 'https://github.com/moma03/pizza-calc';
 /** Write-up of the model, with the recipes and papers it is calibrated against. */
@@ -23,12 +27,70 @@ function GitHubMark() {
   );
 }
 
-export function Footer() {
+interface PageLinksProps {
+  route: Route;
+  /** The recipe's settings after the `#`, empty for the page's defaults. */
+  hash: string;
+}
+
+/**
+ * Plain links to every other page of the site. The method picker and the
+ * language switcher change pages from script, which crawlers do not follow,
+ * so without these each page would only be reachable through the sitemap and
+ * Google would treat it as an orphan.
+ */
+function PageLinks({ route, hash }: PageLinksProps) {
+  const { t } = useTranslation();
+
+  return (
+    <nav
+      aria-label={t('footer.pages')}
+      className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm"
+    >
+      <ul className="contents">
+        {METHODS.map((method) => {
+          const label = t(`pages.${method}.heading`);
+          return (
+            <li key={method}>
+              {method === route.method ? (
+                <span aria-current="page" className="font-semibold text-gray-700 dark:text-gray-200">
+                  {label}
+                </span>
+              ) : (
+                <a href={pageHref({ ...route, method })} className={linkClass}>
+                  {label}
+                </a>
+              )}
+            </li>
+          );
+        })}
+        {SUPPORTED_LANGUAGES.filter(({ code }) => code !== route.lang).map(({ code, name }) => (
+          <li key={code}>
+            {/* Same method, so the recipe's settings carry over, as with the switcher. */}
+            <a
+              href={`${pageHref({ ...route, lang: code })}${hash ? `#${hash}` : ''}`}
+              hrefLang={code}
+              lang={code}
+              onClick={() => storeLanguage(code)}
+              className={linkClass}
+            >
+              <Globe className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              {t(`pages.${route.method}.heading`, { lng: code })} ({name})
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+export function Footer({ route, hash }: PageLinksProps) {
   const { t } = useTranslation();
 
   return (
     <footer className="mt-12 border-t border-orange-100 dark:border-gray-700 print:hidden">
       <div className="container mx-auto max-w-7xl space-y-3 px-4 py-8 text-center text-xs text-gray-500 dark:text-gray-400">
+        <PageLinks route={route} hash={hash} />
         <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
           <span>© {new Date().getFullYear()} Moritz Manegold</span>
           <span aria-hidden="true" className="text-gray-300 dark:text-gray-600">
