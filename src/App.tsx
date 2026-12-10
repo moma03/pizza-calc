@@ -143,7 +143,7 @@ export default function App({ route: initialRoute, initialState }: AppProps) {
         </div>
         <Guide method={route.method} unitSystem={unitSystem} />
       </main>
-      <Footer />
+      <Footer route={route} hash={hash} />
     </div>
   );
 }

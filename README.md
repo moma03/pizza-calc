@@ -170,6 +170,9 @@ SITE_URL=https://example.com npm run build
 Every dough method has its own page per language — `/`, `/poolish/`, `/biga/`,
 `/sourdough/`, and the same under `/de/` (sourdough as `/de/sauerteig/`) — with its own title, guide, table and
 FAQ. Switching method in the form moves to that page's URL without a reload.
+The form's method picker and the language switcher work from script, which
+crawlers do not follow, so the footer links every page to the other methods
+and to its own translation with plain `<a href>`s.
 
 ---
 
