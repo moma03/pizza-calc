@@ -26,3 +26,6 @@ dist-ssr
 temp/
 # TypeScript incremental build state
 *.tsbuildinfo
+
+# Claude Code session config
+.claude/
